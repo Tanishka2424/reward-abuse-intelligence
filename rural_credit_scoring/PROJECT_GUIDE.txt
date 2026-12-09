@@ -1,0 +1,204 @@
+AI-BASED CREDIT SCORING FOR RURAL BORROWERS
+PLAIN-LANGUAGE PROJECT AND SCREENING GUIDE
+============================================================
+
+WHAT THIS PROJECT DOES
+----------------------
+This is a small working demonstration of how financial activity could
+be summarized to help assess a borrower who has little formal credit
+history. It uses fictional data only. It is not a real lending system,
+and its scores must not be used to approve or reject a loan.
+
+The program creates fictional borrowers, generates six months of
+transactions and repayment records, summarizes those records into
+features, trains a machine-learning model, and shows the results in a
+web dashboard.
+
+PROJECT FILES
+-------------
+
+.gitignore
+    Tells Git which generated or private files not to upload, such as a
+    local virtual environment, Python cache files, and Streamlit secrets.
+    This keeps the repository clean and helps avoid accidentally
+    publishing local credentials.
+
+README.md
+    The quick-start document. It explains how to install the packages,
+    start the dashboard, run tests, and understand the project's limits.
+
+PROJECT_GUIDE.txt
+    This plain-language guide. It explains the files, the scoring flow,
+    important limitations, and useful answers for a project screening.
+
+__init__.py
+    Marks the project folder as a Python package. It does not contain
+    scoring logic.
+
+app.py
+    Builds the Streamlit web dashboard. It shows the portfolio, guided
+    fictional borrower examples, borrower details, a monthly cash-flow
+    timeline, model explanations, and methodology notes.
+
+requirements.txt
+    Lists the Python packages needed to run the project:
+    pandas and numpy for data, scikit-learn for the model, and Plotly
+    and Streamlit for the charts and dashboard.
+
+credit_scoring/__init__.py
+    Marks the credit_scoring folder as a Python package so the other
+    Python files can be imported.
+
+credit_scoring/data.py
+    Creates the fictional borrower IDs, display-only demo names,
+    transactions, repayment histories, and simulated future outcomes.
+    The data is generated in code; it is not taken from real people or
+    a bank.
+
+credit_scoring/features.py
+    Converts transaction and repayment rows into one summary row per
+    borrower. It calculates the signals used by the model, including:
+      - average monthly income and income consistency
+      - average deposits and withdrawals
+      - withdrawals compared with inflows
+      - transaction activity
+      - on-time repayment rate and payment coverage
+      - average days late
+    Demo names and borrower IDs are not model features.
+
+credit_scoring/model.py
+    Trains and evaluates the model, creates borrower scores, and makes
+    the feature-sensitivity table shown for an individual borrower.
+    It uses a scikit-learn Random Forest Classifier with 160 trees.
+
+tests/test_credit_scoring.py
+    Checks that generated data is repeatable for the same random seed,
+    basic features are calculated correctly, and model scores and
+    explanations are in valid ranges.
+
+HOW AN INDIVIDUAL BORROWER IS SCORED
+------------------------------------
+1. The dashboard generates a fictional sample of borrowers and six
+   months of activity.
+2. The feature code summarizes one borrower's transactions and past
+   installment history.
+3. A Random Forest Classifier estimates the chance of a simulated
+   future repayment.
+4. The estimated probability is mapped to a demonstration score:
+
+       score = 300 + 550 * estimated_probability
+
+   This is a custom demonstration scale, not a CIBIL score or a
+   standard credit rating.
+5. The dashboard displays an assessment band:
+       below 55%: Needs review
+       55% to 75%: Moderate
+       above 75%: Stronger profile
+   These cutoffs were selected for this demonstration. They are not
+   industry, bureau, or regulatory standards.
+
+WHAT THE MODEL LEARNS - AND WHAT IT DOES NOT
+--------------------------------------------
+The generated future repayment outcome is created with a hand-designed
+formula that uses repayment history, income consistency, payment
+coverage, withdrawals relative to inflows, and days late. The Random
+Forest learns patterns from those generated examples.
+
+There are no official lending rules in this prototype. The simulator's
+formula and the assessment cutoffs are choices made for the demo. The
+test metrics compare the model with outcomes from the same simulator;
+they do not show how well the model would work on real borrowers.
+
+The current model is Random Forest, not XGBoost. The individual
+explanation is a one-feature-at-a-time sensitivity check against the
+synthetic portfolio median, not SHAP and not proof that a feature caused
+the score. The dashboard's global feature importance is also not a
+borrower-specific reason.
+
+HOW TO EXPLAIN THE GUIDED CASES AND CHART
+-----------------------------------------
+The three guided cases are selected from the current generated sample
+to help compare different patterns:
+  - steady income and repayments
+  - variable income with steady repayments
+  - late or missed repayments
+
+These are labels for a demo walkthrough. They are not approved borrower
+categories or lending rules. The names shown beside IDs are fictional
+display labels and are not given to the model.
+
+The cash-flow chart sums monthly transaction amounts. Income and
+deposits are shown as positive; withdrawals and repayments are negative.
+It is not a bank balance and does not include every possible source of
+money or expense.
+
+60-SECOND SCREENING EXPLANATION
+-------------------------------
+"This project is a Streamlit proof of concept for alternative borrower
+assessment. It generates fictional transaction and repayment data,
+turns it into cash-flow and repayment features, and uses a Random Forest
+Classifier to estimate a simulated repayment outcome. The dashboard
+shows an illustrative score, guided examples, cash-flow history, and
+simple model sensitivity information. The data, repayment outcomes,
+score scale, and cutoffs are all synthetic or demonstration choices.
+The project is not validated for real lending decisions."
+
+COMMON SCREENING QUESTIONS
+-------------------------
+
+Q: Which model is used?
+A: A scikit-learn Random Forest Classifier with 160 trees. It predicts a
+   simulated binary repayment outcome.
+
+Q: Does it assess real borrowers?
+A: No. The current dashboard only scores generated fictional borrowers.
+   It does not load or assess real customer records.
+
+Q: Are these official credit-scoring rules?
+A: No. The outcome-generation formula and score-band cutoffs are
+   hand-selected demo values, not official or validated standards.
+
+Q: Is the displayed score a CIBIL score?
+A: No. It is an illustrative 300-850 mapping from the model's estimated
+   probability. It has not been calibrated to a bureau score.
+
+Q: Why use synthetic data?
+A: It lets the project demonstrate the complete software flow without
+   exposing private borrower information. It cannot prove real-world
+   accuracy.
+
+Q: Is the explanation SHAP?
+A: No. It is a simple sensitivity check that changes one feature to the
+   portfolio median and observes the model's output. It is illustrative,
+   not causal.
+
+Q: What should be done before real-world use?
+A: Use suitable data with permission, define a real repayment outcome,
+   validate on borrowers and time periods not used for training, check
+   calibration and fairness, protect privacy, and keep lending decisions
+   under qualified human review.
+
+HOW TO RUN AND TEST
+-------------------
+From this project's folder in PowerShell:
+
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r .\requirements.txt
+    streamlit run .\app.py
+
+Open the local address printed by Streamlit, usually:
+    http://localhost:8501
+
+Run the tests from this project's folder:
+
+    python -m unittest discover -s .\tests -v
+
+SUGGESTED DEMO WALKTHROUGH
+--------------------------
+1. Open Portfolio overview and explain that all records are synthetic.
+2. Open Borrower assessment and compare the three guided cases.
+3. Inspect one borrower and point out the history and cash-flow chart.
+4. Explain that scores are model estimates on simulated data, not a
+   lending decision.
+5. Open Methodology & data and explain the features and limitations.
